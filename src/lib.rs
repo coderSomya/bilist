@@ -1,50 +1,45 @@
-use std::boxed::Box;
+use std::marker::PhantomData;
 
-pub struct Node<T>{
-    pub value: T,
-    pub next: Option<Box<Node<T>>>,
-    pub prev: Option<Box<Node<T>>>,
+#[derive(Clone, Copy)]
+struct Ptr<T>{
+    index: usize,
+    phantom: PhantomData<T>
 }
 
-impl <T> Node<T>{
-    pub fn new(val: T) -> Self{
+impl <T> Ptr<T>{
+    fn from_index(index: usize)->Self{
         Self{
-            value: val,
-            next: None,
-            prev: None
+            index: index,
+            phantom: PhantomData::<T>::default()
         }
+    }
+
+    fn to_index(&self)-> usize{
+        self.index
     }
 }
 
-pub struct Deque<T>{
-    pub begin: Option<Box<Node<T>>>,
-    pub end: Option<Box<Node<T>>>,
+struct Memory<T> {
+    buffer: Vec<T>
 }
 
-impl <T> Deque<T>{
+impl<T> Memory<T>{
     pub fn new() -> Self{
-        Self{
-            begin: None,
-            end: None
+        Self {
+            buffer: Vec::<T>::new()
         }
     }
 
-    pub fn push_front(&mut self, val: T){
-        if let Some(node) = self.begin{
-            self.begin = Some(new_node);
-            new_node.next = Some(node);
-            node.prev = Some(new_node);
-        }else{
-            let mut new_node = Box::new(Node::new(val));
-
-            self.begin = Some(new_node);
-            self.end = Some(new_node);
-        }
+    pub fn alloc(&mut self, value: T)-> Ptr<T>{
+        self.buffer.push(value);
+        Ptr::<T>::from_index(self.buffer.len()-1)
     }
 
-    pub fn push_back(&mut self, val: T){
-        todo!()
+    pub fn deref(&self, index: Ptr<T>) -> &T{
+        &self.buffer[index.to_index()]
+    }
+
+    pub fn deref_mut(&mut self, index: Ptr<T>) ->&mut T{
+        &mut self.buffer[index.to_index()]
     }
 }
-
-
